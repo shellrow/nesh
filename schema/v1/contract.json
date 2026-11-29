@@ -1,0 +1,2646 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://shellrow.github.io/nesh/schema/v1/contract.json",
+  "$defs": {
+    "ip": {
+      "type": "object",
+      "properties": {
+        "family": {
+          "enum": [
+            "ipv4",
+            "ipv6"
+          ]
+        },
+        "address": {
+          "type": "string"
+        },
+        "zone": {
+          "anyOf": [
+            {
+              "type": "string",
+              "pattern": "^(index:[1-9][0-9]*|guid:[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12})$"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "family",
+        "address",
+        "zone"
+      ],
+      "additionalProperties": false
+    },
+    "interface": {
+      "type": "object",
+      "properties": {
+        "row": {
+          "const": "interface"
+        },
+        "dev": {
+          "type": "string",
+          "pattern": "^(index:[1-9][0-9]*|guid:[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12})$"
+        },
+        "index": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 4294967295
+        },
+        "index_v4": {
+          "anyOf": [
+            {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4294967295
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "index_v6": {
+          "anyOf": [
+            {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4294967295
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "name": {
+          "type": "string"
+        },
+        "description": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "kind": {
+          "type": "string"
+        },
+        "admin": {
+          "type": "string"
+        },
+        "oper": {
+          "type": "string"
+        },
+        "mtu": {
+          "anyOf": [
+            {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4294967295
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "mtu_v4": {
+          "anyOf": [
+            {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4294967295
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "mtu_v6": {
+          "anyOf": [
+            {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4294967295
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "link_address": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "flags": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      },
+      "required": [
+        "row",
+        "dev",
+        "index",
+        "index_v4",
+        "index_v6",
+        "name",
+        "description",
+        "kind",
+        "admin",
+        "oper",
+        "mtu",
+        "mtu_v4",
+        "mtu_v6",
+        "link_address",
+        "flags"
+      ],
+      "additionalProperties": false
+    },
+    "address": {
+      "type": "object",
+      "properties": {
+        "row": {
+          "const": "address"
+        },
+        "dev": {
+          "type": "string",
+          "pattern": "^(index:[1-9][0-9]*|guid:[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12})$"
+        },
+        "local": {
+          "$ref": "#/$defs/ip"
+        },
+        "prefix_len": {
+          "anyOf": [
+            {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4294967295
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "peer": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/ip"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "origin": {
+          "type": "string"
+        },
+        "state": {
+          "type": "string"
+        },
+        "temporary": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "preferred_lifetime_s": {
+          "anyOf": [
+            {
+              "oneOf": [
+                {
+                  "type": "string",
+                  "pattern": "^(0|[1-9][0-9]*)$",
+                  "maxLength": 20
+                },
+                {
+                  "const": "infinite"
+                }
+              ]
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "valid_lifetime_s": {
+          "anyOf": [
+            {
+              "oneOf": [
+                {
+                  "type": "string",
+                  "pattern": "^(0|[1-9][0-9]*)$",
+                  "maxLength": 20
+                },
+                {
+                  "const": "infinite"
+                }
+              ]
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "row",
+        "dev",
+        "local",
+        "prefix_len",
+        "peer",
+        "origin",
+        "state",
+        "temporary",
+        "preferred_lifetime_s",
+        "valid_lifetime_s"
+      ],
+      "additionalProperties": false
+    },
+    "hop": {
+      "type": "object",
+      "properties": {
+        "dev": {
+          "anyOf": [
+            {
+              "type": "string",
+              "pattern": "^(index:[1-9][0-9]*|guid:[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12})$"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "via": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/ip"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "weight": {
+          "anyOf": [
+            {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4294967295
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "native": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "name": {
+                "type": "string"
+              },
+              "value": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "name",
+              "value"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      "required": [
+        "dev",
+        "via",
+        "weight",
+        "native"
+      ],
+      "additionalProperties": false
+    },
+    "route": {
+      "type": "object",
+      "properties": {
+        "row": {
+          "const": "route"
+        },
+        "family": {
+          "type": "string"
+        },
+        "destination": {
+          "$ref": "#/$defs/ip"
+        },
+        "prefix_len": {
+          "anyOf": [
+            {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4294967295
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "source_prefix": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "table": {
+          "anyOf": [
+            {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4294967295
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "context": {
+          "type": "string"
+        },
+        "type": {
+          "type": "string"
+        },
+        "protocol": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "metric": {
+          "anyOf": [
+            {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4294967295
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "metric_kind": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "hops": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/hop"
+          }
+        },
+        "native": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "name": {
+                "type": "string"
+              },
+              "value": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "name",
+              "value"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      "required": [
+        "row",
+        "family",
+        "destination",
+        "prefix_len",
+        "source_prefix",
+        "table",
+        "context",
+        "type",
+        "protocol",
+        "metric",
+        "metric_kind",
+        "hops",
+        "native"
+      ],
+      "additionalProperties": false
+    },
+    "neighbor": {
+      "type": "object",
+      "properties": {
+        "row": {
+          "const": "neighbor"
+        },
+        "dev": {
+          "type": "string",
+          "pattern": "^(index:[1-9][0-9]*|guid:[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12})$"
+        },
+        "ip": {
+          "$ref": "#/$defs/ip"
+        },
+        "link_address": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "state": {
+          "type": "string"
+        },
+        "permanent": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "router": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "native": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "name": {
+                "type": "string"
+              },
+              "value": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "name",
+              "value"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      "required": [
+        "row",
+        "dev",
+        "ip",
+        "link_address",
+        "state",
+        "permanent",
+        "router",
+        "native"
+      ],
+      "additionalProperties": false
+    },
+    "socket": {
+      "type": "object",
+      "properties": {
+        "row": {
+          "const": "socket"
+        },
+        "protocol": {
+          "type": "string"
+        },
+        "family": {
+          "type": "string"
+        },
+        "local": {
+          "type": "object",
+          "properties": {
+            "ip": {
+              "$ref": "#/$defs/ip"
+            },
+            "port": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 65535
+            }
+          },
+          "required": [
+            "ip",
+            "port"
+          ],
+          "additionalProperties": false
+        },
+        "remote": {
+          "anyOf": [
+            {
+              "type": "object",
+              "properties": {
+                "ip": {
+                  "$ref": "#/$defs/ip"
+                },
+                "port": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 65535
+                }
+              },
+              "required": [
+                "ip",
+                "port"
+              ],
+              "additionalProperties": false
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "peer_status": {
+          "type": "string"
+        },
+        "state": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "owners": {
+          "anyOf": [
+            {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "pid": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4294967295
+                  },
+                  "name": {
+                    "anyOf": [
+                      {
+                        "type": "string"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  }
+                },
+                "required": [
+                  "pid",
+                  "name"
+                ],
+                "additionalProperties": false
+              }
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "native_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "row",
+        "protocol",
+        "family",
+        "local",
+        "remote",
+        "peer_status",
+        "state",
+        "owners",
+        "native_id"
+      ],
+      "additionalProperties": false
+    },
+    "dns": {
+      "type": "object",
+      "properties": {
+        "row": {
+          "const": "dns"
+        },
+        "provider": {
+          "type": "string"
+        },
+        "scope": {
+          "type": "string"
+        },
+        "dev": {
+          "anyOf": [
+            {
+              "type": "string",
+              "pattern": "^(index:[1-9][0-9]*|guid:[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12})$"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "service": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "view": {
+          "type": "string"
+        },
+        "persistence": {
+          "type": "string"
+        },
+        "family": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "servers": {
+          "anyOf": [
+            {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "ip": {
+                    "$ref": "#/$defs/ip"
+                  },
+                  "port": {
+                    "anyOf": [
+                      {
+                        "type": "integer",
+                        "minimum": 0,
+                        "maximum": 4294967295
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "tls_name": {
+                    "anyOf": [
+                      {
+                        "type": "string"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  }
+                },
+                "required": [
+                  "ip",
+                  "port",
+                  "tls_name"
+                ],
+                "additionalProperties": false
+              }
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "search": {
+          "anyOf": [
+            {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "routing_domains": {
+          "anyOf": [
+            {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "automatic": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "native": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "name": {
+                "type": "string"
+              },
+              "value": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "name",
+              "value"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      "required": [
+        "row",
+        "provider",
+        "scope",
+        "dev",
+        "service",
+        "view",
+        "persistence",
+        "family",
+        "servers",
+        "search",
+        "routing_domains",
+        "automatic",
+        "native"
+      ],
+      "additionalProperties": false
+    },
+    "counters": {
+      "type": "object",
+      "properties": {
+        "rx_bytes": {
+          "anyOf": [
+            {
+              "type": "string",
+              "pattern": "^(0|[1-9][0-9]*)$",
+              "maxLength": 20
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "tx_bytes": {
+          "anyOf": [
+            {
+              "type": "string",
+              "pattern": "^(0|[1-9][0-9]*)$",
+              "maxLength": 20
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "rx_packets": {
+          "anyOf": [
+            {
+              "type": "string",
+              "pattern": "^(0|[1-9][0-9]*)$",
+              "maxLength": 20
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "tx_packets": {
+          "anyOf": [
+            {
+              "type": "string",
+              "pattern": "^(0|[1-9][0-9]*)$",
+              "maxLength": 20
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "rx_errors": {
+          "anyOf": [
+            {
+              "type": "string",
+              "pattern": "^(0|[1-9][0-9]*)$",
+              "maxLength": 20
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "tx_errors": {
+          "anyOf": [
+            {
+              "type": "string",
+              "pattern": "^(0|[1-9][0-9]*)$",
+              "maxLength": 20
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "rx_drops": {
+          "anyOf": [
+            {
+              "type": "string",
+              "pattern": "^(0|[1-9][0-9]*)$",
+              "maxLength": 20
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "tx_drops": {
+          "anyOf": [
+            {
+              "type": "string",
+              "pattern": "^(0|[1-9][0-9]*)$",
+              "maxLength": 20
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "rx_bytes",
+        "tx_bytes",
+        "rx_packets",
+        "tx_packets",
+        "rx_errors",
+        "tx_errors",
+        "rx_drops",
+        "tx_drops"
+      ],
+      "additionalProperties": false
+    },
+    "stats": {
+      "type": "object",
+      "properties": {
+        "row": {
+          "const": "stats"
+        },
+        "dev": {
+          "type": "string",
+          "pattern": "^(index:[1-9][0-9]*|guid:[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12})$"
+        },
+        "sampled_at": {
+          "type": "string",
+          "format": "date-time",
+          "pattern": "Z$"
+        },
+        "counters": {
+          "$ref": "#/$defs/counters"
+        },
+        "widths": {
+          "type": "object",
+          "properties": {
+            "rx_bytes": {
+              "enum": [
+                32,
+                64
+              ]
+            },
+            "tx_bytes": {
+              "enum": [
+                32,
+                64
+              ]
+            },
+            "rx_packets": {
+              "enum": [
+                32,
+                64
+              ]
+            },
+            "tx_packets": {
+              "enum": [
+                32,
+                64
+              ]
+            },
+            "rx_errors": {
+              "enum": [
+                32,
+                64
+              ]
+            },
+            "tx_errors": {
+              "enum": [
+                32,
+                64
+              ]
+            },
+            "rx_drops": {
+              "enum": [
+                32,
+                64
+              ]
+            },
+            "tx_drops": {
+              "enum": [
+                32,
+                64
+              ]
+            }
+          },
+          "additionalProperties": false
+        },
+        "source": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "row",
+        "dev",
+        "sampled_at",
+        "counters",
+        "widths",
+        "source"
+      ],
+      "additionalProperties": false
+    },
+    "capability": {
+      "type": "object",
+      "properties": {
+        "row": {
+          "const": "capability"
+        },
+        "operation": {
+          "type": "string"
+        },
+        "scope": {
+          "type": "string"
+        },
+        "dev": {
+          "anyOf": [
+            {
+              "type": "string",
+              "pattern": "^(index:[1-9][0-9]*|guid:[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12})$"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "provider": {
+          "type": "string"
+        },
+        "support": {
+          "type": "string"
+        },
+        "delivery": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "persistence": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "limits": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "privilege": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "row",
+        "operation",
+        "scope",
+        "dev",
+        "provider",
+        "support",
+        "delivery",
+        "persistence",
+        "limits",
+        "privilege"
+      ],
+      "additionalProperties": false
+    },
+    "row": {
+      "oneOf": [
+        {
+          "$ref": "#/$defs/interface"
+        },
+        {
+          "$ref": "#/$defs/address"
+        },
+        {
+          "$ref": "#/$defs/route"
+        },
+        {
+          "$ref": "#/$defs/neighbor"
+        },
+        {
+          "$ref": "#/$defs/socket"
+        },
+        {
+          "$ref": "#/$defs/dns"
+        },
+        {
+          "$ref": "#/$defs/stats"
+        },
+        {
+          "$ref": "#/$defs/capability"
+        }
+      ]
+    },
+    "mutation": {
+      "type": "object",
+      "properties": {
+        "status": {
+          "enum": [
+            "planned",
+            "unchanged",
+            "applied",
+            "submitted"
+          ]
+        },
+        "provider": {
+          "type": "string"
+        },
+        "persistence": {
+          "type": "string"
+        },
+        "target": {
+          "type": "string"
+        },
+        "before": {
+          "anyOf": [
+            {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/row"
+              }
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "after": {
+          "anyOf": [
+            {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/row"
+              }
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "intended": {
+          "anyOf": [
+            {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/row"
+              }
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "steps": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "effects": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "verified": {
+          "type": "boolean"
+        },
+        "reversible": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "status",
+        "provider",
+        "persistence",
+        "target",
+        "before",
+        "after",
+        "intended",
+        "steps",
+        "effects",
+        "verified",
+        "reversible"
+      ],
+      "additionalProperties": false
+    },
+    "event": {
+      "type": "object",
+      "properties": {
+        "seq": {
+          "type": "string",
+          "pattern": "^(0|[1-9][0-9]*)$",
+          "maxLength": 20
+        },
+        "generation": {
+          "type": "string",
+          "pattern": "^(0|[1-9][0-9]*)$",
+          "maxLength": 20
+        },
+        "action": {
+          "enum": [
+            "ready",
+            "initial",
+            "add",
+            "change",
+            "remove",
+            "gap",
+            "resync_begin",
+            "resync_end"
+          ]
+        },
+        "topic": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "topics": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "delivery": {
+          "type": "string"
+        },
+        "key": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "before": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/row"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "after": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/row"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "reason": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "seq",
+        "generation",
+        "action",
+        "topic",
+        "topics",
+        "delivery",
+        "key",
+        "before",
+        "after",
+        "reason"
+      ],
+      "additionalProperties": false
+    },
+    "sample": {
+      "type": "object",
+      "properties": {
+        "tick": {
+          "type": "string",
+          "pattern": "^(0|[1-9][0-9]*)$",
+          "maxLength": 20
+        },
+        "elapsed_ms": {
+          "anyOf": [
+            {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4294967295
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "items": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "stats": {
+                "$ref": "#/$defs/stats"
+              },
+              "delta": {
+                "$ref": "#/$defs/counters"
+              },
+              "rx_bytes_per_s": {
+                "anyOf": [
+                  {
+                    "type": "number"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "tx_bytes_per_s": {
+                "anyOf": [
+                  {
+                    "type": "number"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "discontinuity": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              }
+            },
+            "required": [
+              "stats",
+              "delta",
+              "rx_bytes_per_s",
+              "tx_bytes_per_s",
+              "discontinuity"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      "required": [
+        "tick",
+        "elapsed_ms",
+        "items"
+      ],
+      "additionalProperties": false
+    },
+    "diagnostic": {
+      "type": "object",
+      "properties": {
+        "schema_version": {
+          "const": 1
+        },
+        "kind": {
+          "const": "error"
+        },
+        "command": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "platform": {
+          "enum": [
+            "windows",
+            "linux",
+            "macos",
+            "freebsd",
+            "openbsd",
+            "netbsd"
+          ]
+        },
+        "error": {
+          "type": "object",
+          "properties": {
+            "code": {
+              "type": "string"
+            },
+            "exit": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4294967295
+            },
+            "message": {
+              "type": "string"
+            },
+            "operation": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "target": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "provider": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "native": {
+              "anyOf": [
+                {
+                  "type": "object",
+                  "properties": {
+                    "domain": {
+                      "type": "string"
+                    },
+                    "code": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "domain",
+                    "code"
+                  ],
+                  "additionalProperties": false
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "retryable": {
+              "type": "boolean"
+            },
+            "hint": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "candidates": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "rollback": {
+              "anyOf": [
+                {
+                  "type": "object",
+                  "properties": {
+                    "status": {
+                      "enum": [
+                        "restored",
+                        "partial",
+                        "failed",
+                        "unsafe",
+                        "unknown"
+                      ]
+                    },
+                    "restored": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    },
+                    "outstanding": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    },
+                    "recovery": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "status",
+                    "restored",
+                    "outstanding",
+                    "recovery"
+                  ],
+                  "additionalProperties": false
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "observed": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/row"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          },
+          "required": [
+            "code",
+            "exit",
+            "message",
+            "operation",
+            "target",
+            "provider",
+            "native",
+            "retryable",
+            "hint",
+            "candidates",
+            "rollback",
+            "observed"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "schema_version",
+        "kind",
+        "command",
+        "platform",
+        "error"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "oneOf": [
+    {
+      "$ref": "#/$defs/diagnostic"
+    },
+    {
+      "type": "object",
+      "properties": {
+        "schema_version": {
+          "const": 1
+        },
+        "command": {
+          "enum": [
+            "interface list"
+          ]
+        },
+        "kind": {
+          "const": "list"
+        },
+        "platform": {
+          "enum": [
+            "windows",
+            "linux",
+            "macos",
+            "freebsd",
+            "openbsd",
+            "netbsd"
+          ]
+        },
+        "time": {
+          "type": "string",
+          "format": "date-time",
+          "pattern": "Z$"
+        },
+        "data": {
+          "type": "object",
+          "properties": {
+            "items": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/interface"
+              }
+            }
+          },
+          "required": [
+            "items"
+          ],
+          "additionalProperties": false
+        },
+        "issues": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "code": {
+                "type": "string"
+              },
+              "path": {
+                "type": "string"
+              },
+              "reason": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "code",
+              "path",
+              "reason"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      "required": [
+        "schema_version",
+        "command",
+        "kind",
+        "platform",
+        "time",
+        "data",
+        "issues"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "schema_version": {
+          "const": 1
+        },
+        "command": {
+          "enum": [
+            "address list"
+          ]
+        },
+        "kind": {
+          "const": "list"
+        },
+        "platform": {
+          "enum": [
+            "windows",
+            "linux",
+            "macos",
+            "freebsd",
+            "openbsd",
+            "netbsd"
+          ]
+        },
+        "time": {
+          "type": "string",
+          "format": "date-time",
+          "pattern": "Z$"
+        },
+        "data": {
+          "type": "object",
+          "properties": {
+            "items": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/address"
+              }
+            }
+          },
+          "required": [
+            "items"
+          ],
+          "additionalProperties": false
+        },
+        "issues": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "code": {
+                "type": "string"
+              },
+              "path": {
+                "type": "string"
+              },
+              "reason": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "code",
+              "path",
+              "reason"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      "required": [
+        "schema_version",
+        "command",
+        "kind",
+        "platform",
+        "time",
+        "data",
+        "issues"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "schema_version": {
+          "const": 1
+        },
+        "command": {
+          "enum": [
+            "route list"
+          ]
+        },
+        "kind": {
+          "const": "list"
+        },
+        "platform": {
+          "enum": [
+            "windows",
+            "linux",
+            "macos",
+            "freebsd",
+            "openbsd",
+            "netbsd"
+          ]
+        },
+        "time": {
+          "type": "string",
+          "format": "date-time",
+          "pattern": "Z$"
+        },
+        "data": {
+          "type": "object",
+          "properties": {
+            "items": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/route"
+              }
+            }
+          },
+          "required": [
+            "items"
+          ],
+          "additionalProperties": false
+        },
+        "issues": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "code": {
+                "type": "string"
+              },
+              "path": {
+                "type": "string"
+              },
+              "reason": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "code",
+              "path",
+              "reason"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      "required": [
+        "schema_version",
+        "command",
+        "kind",
+        "platform",
+        "time",
+        "data",
+        "issues"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "schema_version": {
+          "const": 1
+        },
+        "command": {
+          "enum": [
+            "neighbor list"
+          ]
+        },
+        "kind": {
+          "const": "list"
+        },
+        "platform": {
+          "enum": [
+            "windows",
+            "linux",
+            "macos",
+            "freebsd",
+            "openbsd",
+            "netbsd"
+          ]
+        },
+        "time": {
+          "type": "string",
+          "format": "date-time",
+          "pattern": "Z$"
+        },
+        "data": {
+          "type": "object",
+          "properties": {
+            "items": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/neighbor"
+              }
+            }
+          },
+          "required": [
+            "items"
+          ],
+          "additionalProperties": false
+        },
+        "issues": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "code": {
+                "type": "string"
+              },
+              "path": {
+                "type": "string"
+              },
+              "reason": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "code",
+              "path",
+              "reason"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      "required": [
+        "schema_version",
+        "command",
+        "kind",
+        "platform",
+        "time",
+        "data",
+        "issues"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "schema_version": {
+          "const": 1
+        },
+        "command": {
+          "enum": [
+            "socket list"
+          ]
+        },
+        "kind": {
+          "const": "list"
+        },
+        "platform": {
+          "enum": [
+            "windows",
+            "linux",
+            "macos",
+            "freebsd",
+            "openbsd",
+            "netbsd"
+          ]
+        },
+        "time": {
+          "type": "string",
+          "format": "date-time",
+          "pattern": "Z$"
+        },
+        "data": {
+          "type": "object",
+          "properties": {
+            "items": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/socket"
+              }
+            }
+          },
+          "required": [
+            "items"
+          ],
+          "additionalProperties": false
+        },
+        "issues": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "code": {
+                "type": "string"
+              },
+              "path": {
+                "type": "string"
+              },
+              "reason": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "code",
+              "path",
+              "reason"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      "required": [
+        "schema_version",
+        "command",
+        "kind",
+        "platform",
+        "time",
+        "data",
+        "issues"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "schema_version": {
+          "const": 1
+        },
+        "command": {
+          "enum": [
+            "dns show"
+          ]
+        },
+        "kind": {
+          "const": "list"
+        },
+        "platform": {
+          "enum": [
+            "windows",
+            "linux",
+            "macos",
+            "freebsd",
+            "openbsd",
+            "netbsd"
+          ]
+        },
+        "time": {
+          "type": "string",
+          "format": "date-time",
+          "pattern": "Z$"
+        },
+        "data": {
+          "type": "object",
+          "properties": {
+            "items": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/dns"
+              }
+            }
+          },
+          "required": [
+            "items"
+          ],
+          "additionalProperties": false
+        },
+        "issues": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "code": {
+                "type": "string"
+              },
+              "path": {
+                "type": "string"
+              },
+              "reason": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "code",
+              "path",
+              "reason"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      "required": [
+        "schema_version",
+        "command",
+        "kind",
+        "platform",
+        "time",
+        "data",
+        "issues"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "schema_version": {
+          "const": 1
+        },
+        "command": {
+          "enum": [
+            "stats show"
+          ]
+        },
+        "kind": {
+          "const": "list"
+        },
+        "platform": {
+          "enum": [
+            "windows",
+            "linux",
+            "macos",
+            "freebsd",
+            "openbsd",
+            "netbsd"
+          ]
+        },
+        "time": {
+          "type": "string",
+          "format": "date-time",
+          "pattern": "Z$"
+        },
+        "data": {
+          "type": "object",
+          "properties": {
+            "items": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/stats"
+              }
+            }
+          },
+          "required": [
+            "items"
+          ],
+          "additionalProperties": false
+        },
+        "issues": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "code": {
+                "type": "string"
+              },
+              "path": {
+                "type": "string"
+              },
+              "reason": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "code",
+              "path",
+              "reason"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      "required": [
+        "schema_version",
+        "command",
+        "kind",
+        "platform",
+        "time",
+        "data",
+        "issues"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "schema_version": {
+          "const": 1
+        },
+        "command": {
+          "enum": [
+            "capabilities"
+          ]
+        },
+        "kind": {
+          "const": "list"
+        },
+        "platform": {
+          "enum": [
+            "windows",
+            "linux",
+            "macos",
+            "freebsd",
+            "openbsd",
+            "netbsd"
+          ]
+        },
+        "time": {
+          "type": "string",
+          "format": "date-time",
+          "pattern": "Z$"
+        },
+        "data": {
+          "type": "object",
+          "properties": {
+            "items": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/capability"
+              }
+            }
+          },
+          "required": [
+            "items"
+          ],
+          "additionalProperties": false
+        },
+        "issues": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "code": {
+                "type": "string"
+              },
+              "path": {
+                "type": "string"
+              },
+              "reason": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "code",
+              "path",
+              "reason"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      "required": [
+        "schema_version",
+        "command",
+        "kind",
+        "platform",
+        "time",
+        "data",
+        "issues"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "schema_version": {
+          "const": 1
+        },
+        "command": {
+          "enum": [
+            "interface show",
+            "interface default"
+          ]
+        },
+        "kind": {
+          "const": "interface"
+        },
+        "platform": {
+          "enum": [
+            "windows",
+            "linux",
+            "macos",
+            "freebsd",
+            "openbsd",
+            "netbsd"
+          ]
+        },
+        "time": {
+          "type": "string",
+          "format": "date-time",
+          "pattern": "Z$"
+        },
+        "data": {
+          "type": "object",
+          "properties": {
+            "interface": {
+              "$ref": "#/$defs/interface"
+            },
+            "addresses": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/address"
+              }
+            },
+            "stats": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/stats"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          },
+          "required": [
+            "interface",
+            "addresses",
+            "stats"
+          ],
+          "additionalProperties": false
+        },
+        "issues": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "code": {
+                "type": "string"
+              },
+              "path": {
+                "type": "string"
+              },
+              "reason": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "code",
+              "path",
+              "reason"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      "required": [
+        "schema_version",
+        "command",
+        "kind",
+        "platform",
+        "time",
+        "data",
+        "issues"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "schema_version": {
+          "const": 1
+        },
+        "command": {
+          "enum": [
+            "route get"
+          ]
+        },
+        "kind": {
+          "const": "lookup"
+        },
+        "platform": {
+          "enum": [
+            "windows",
+            "linux",
+            "macos",
+            "freebsd",
+            "openbsd",
+            "netbsd"
+          ]
+        },
+        "time": {
+          "type": "string",
+          "format": "date-time",
+          "pattern": "Z$"
+        },
+        "data": {
+          "type": "object",
+          "properties": {
+            "route": {
+              "$ref": "#/$defs/route"
+            },
+            "selected_hop": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/hop"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "source": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/ip"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          },
+          "required": [
+            "route",
+            "selected_hop",
+            "source"
+          ],
+          "additionalProperties": false
+        },
+        "issues": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "code": {
+                "type": "string"
+              },
+              "path": {
+                "type": "string"
+              },
+              "reason": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "code",
+              "path",
+              "reason"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      "required": [
+        "schema_version",
+        "command",
+        "kind",
+        "platform",
+        "time",
+        "data",
+        "issues"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "schema_version": {
+          "const": 1
+        },
+        "command": {
+          "enum": [
+            "stats watch"
+          ]
+        },
+        "kind": {
+          "const": "sample"
+        },
+        "platform": {
+          "enum": [
+            "windows",
+            "linux",
+            "macos",
+            "freebsd",
+            "openbsd",
+            "netbsd"
+          ]
+        },
+        "time": {
+          "type": "string",
+          "format": "date-time",
+          "pattern": "Z$"
+        },
+        "data": {
+          "$ref": "#/$defs/sample"
+        },
+        "issues": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "code": {
+                "type": "string"
+              },
+              "path": {
+                "type": "string"
+              },
+              "reason": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "code",
+              "path",
+              "reason"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      "required": [
+        "schema_version",
+        "command",
+        "kind",
+        "platform",
+        "time",
+        "data",
+        "issues"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "schema_version": {
+          "const": 1
+        },
+        "command": {
+          "enum": [
+            "monitor"
+          ]
+        },
+        "kind": {
+          "const": "event"
+        },
+        "platform": {
+          "enum": [
+            "windows",
+            "linux",
+            "macos",
+            "freebsd",
+            "openbsd",
+            "netbsd"
+          ]
+        },
+        "time": {
+          "type": "string",
+          "format": "date-time",
+          "pattern": "Z$"
+        },
+        "data": {
+          "$ref": "#/$defs/event"
+        },
+        "issues": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "code": {
+                "type": "string"
+              },
+              "path": {
+                "type": "string"
+              },
+              "reason": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "code",
+              "path",
+              "reason"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      "required": [
+        "schema_version",
+        "command",
+        "kind",
+        "platform",
+        "time",
+        "data",
+        "issues"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "schema_version": {
+          "const": 1
+        },
+        "command": {
+          "enum": [
+            "interface set",
+            "address add",
+            "address delete",
+            "route add",
+            "route replace",
+            "route delete",
+            "neighbor add",
+            "neighbor replace",
+            "neighbor delete",
+            "dns set",
+            "dns clear",
+            "dns propose"
+          ]
+        },
+        "kind": {
+          "const": "mutation"
+        },
+        "platform": {
+          "enum": [
+            "windows",
+            "linux",
+            "macos",
+            "freebsd",
+            "openbsd",
+            "netbsd"
+          ]
+        },
+        "time": {
+          "type": "string",
+          "format": "date-time",
+          "pattern": "Z$"
+        },
+        "data": {
+          "$ref": "#/$defs/mutation"
+        },
+        "issues": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "code": {
+                "type": "string"
+              },
+              "path": {
+                "type": "string"
+              },
+              "reason": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "code",
+              "path",
+              "reason"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      "required": [
+        "schema_version",
+        "command",
+        "kind",
+        "platform",
+        "time",
+        "data",
+        "issues"
+      ],
+      "additionalProperties": false
+    }
+  ]
+}

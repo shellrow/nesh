@@ -1,0 +1,58 @@
+[workspace]
+members = ["tests/native/helpers"]
+default-members = ["."]
+
+[profile.dist]
+inherits = "release"
+lto = "thin"
+
+[package]
+name = "nesh"
+description = "A fast, cross-platform network configuration and diagnostics CLI."
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.94"
+authors = ["shellrow <shellrow@foctal.com>"]
+license = "MIT OR Apache-2.0"
+repository = "https://github.com/shellrow/nesh"
+keywords = ["network"]
+categories = ["network-programming"]
+exclude = ["/.github", "/.gitignore", "/dist-workspace.toml", "/tests/ci", "/tests/native"]
+
+[dependencies]
+time = "0.3"
+clap = { version = "4.6", features = ["string"] }
+ipnet = "2"
+netdev = { version = "=0.48.1", default-features = false, features = ["gateway"] }
+netsock = "=0.9.0"
+serde = { version = "1", features = ["derive"] }
+serde_json = { version = "1", features = ["raw_value"] }
+termtree = "1"
+unicode-width = "0.2"
+
+[target.'cfg(unix)'.dependencies]
+libc = "0.2"
+
+[target.'cfg(windows)'.dependencies]
+netroute = "=0.5.0"
+windows-sys = { version = "0.61", features = ["Win32_Foundation", "Win32_Globalization", "Win32_NetworkManagement_IpHelper", "Win32_NetworkManagement_Ndis", "Win32_Networking_WinSock", "Win32_System_Console", "Win32_System_Threading", "Win32_System_Registry"] }
+
+[build-dependencies]
+cc = "1"
+object = { version = "0.37", default-features = false, features = ["read", "std"] }
+
+[target.'cfg(target_os = "linux")'.dependencies]
+zbus = { version = "6.5", default-features = false, features = ["default-rt", "proxy"] }
+futures-lite = "2"
+async-io = "2"
+netlink-packet-core = "0.9"
+netlink-packet-route = "0.34"
+nix = { version = "0.32", features = ["socket", "time"] }
+
+[target.'cfg(target_os = "macos")'.dependencies]
+plist = "1"
+core-foundation = "0.10"
+system-configuration-sys = "0.6"
+
+[target.'cfg(windows)'.dev-dependencies]
+windows-sys = { version = "0.61", features = ["Win32_Security", "Win32_System_JobObjects", "Win32_System_Threading"] }

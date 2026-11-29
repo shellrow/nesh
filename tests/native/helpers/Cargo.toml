@@ -1,0 +1,12 @@
+[package]
+name = "nesh-test-tools"
+version = "0.0.0"
+edition = "2024"
+license = "MIT OR Apache-2.0"
+publish = false
+
+[dependencies]
+serde_json = "1"
+
+[target.'cfg(windows)'.dependencies]
+windows-sys = { version = "0.61", features = ["Win32_NetworkManagement_Dns", "Win32_Networking_WinSock"] }
