@@ -8,7 +8,7 @@ lto = "thin"
 
 [package]
 name = "nesh"
-description = "A fast, cross-platform network configuration and diagnostics CLI."
+description = "A cross-platform CLI for network configuration and diagnostics."
 version = "0.1.0"
 edition = "2024"
 rust-version = "1.94"

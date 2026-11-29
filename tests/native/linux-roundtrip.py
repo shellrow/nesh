@@ -48,6 +48,33 @@ try:
     for verb, expected in [("add", 1), ("delete", 0)]:
         subprocess.run([race, binary, verb, alias + "/32", "lab0"], check=True, timeout=20)
         assert count_alias() == expected
+
+    native("ip", "tuntap", "add", "dev", "tun0", "mode", "tun")
+    native("ip", "link", "set", "tun0", "up")
+    native("sysctl", "-qw", "net.ipv4.conf.all.promote_secondaries=0",
+           "net.ipv4.conf.tun0.promote_secondaries=0")
+    primary, secondary = "192.0.2.10", "203.0.113.10"
+    primary_peer, secondary_peer = "198.51.100.1", "198.51.100.2"
+    def tun_addresses():
+        return {a["local"] for r in iprows("-4", "addr", "show", "dev", "tun0") for a in r["addr_info"]}
+    native("ip", "addr", "add", primary, "peer", primary_peer + "/24", "dev", "tun0")
+    native("ip", "addr", "add", secondary, "peer", secondary_peer + "/24", "dev", "tun0")
+    delete_primary = ["addr", "del", primary + "/24", "--dev", "tun0"]
+    for options in (["--dry-run"], ["--peer", primary_peer], []):
+        assert nesh(*delete_primary, *options, exit_code=6)["code"] == "unsafe_side_effect"
+        assert tun_addresses() == {primary, secondary}
+    assert nesh("addr", "del", secondary + "/24", "--dev", "tun0")["verified"]
+    assert tun_addresses() == {primary}
+    native("ip", "addr", "add", secondary, "peer", secondary_peer + "/24", "dev", "tun0")
+    native("sysctl", "-qw", "net.ipv4.conf.tun0.promote_secondaries=1")
+    assert nesh(*delete_primary)["verified"]
+    assert tun_addresses() == {secondary}
+    native("ip", "addr", "add", primary, "peer", primary_peer + "/32", "dev", "tun0")
+    assert nesh("addr", "del", primary + "/32", "--dev", "tun0")["verified"]
+    assert tun_addresses() == {secondary}
+    native("ip", "link", "del", "tun0")
+    print("Verified point-to-point address deletion and secondary promotion", flush=True)
+
     for local, peer, prefix in [
         ("192.0.2.10/24", "192.0.2.20", "198.51.100.0/24"),
         ("2001:db8:1::10/64", "2001:db8:1::20", "2001:db8:2::/64"),
@@ -68,6 +95,13 @@ try:
             assert nesh("rt", "add", prefix, "--dev", "lab0")["after"][0]["metric"] == 1024
             assert iprows("-6", "route", "show", "exact", prefix)[0]["metric"] == 1024
             assert nesh("rt", "delete", prefix, "--dev", "lab0")["verified"]
+        else:
+            assert nesh("rt", "add", prefix, "--dev", "lab0", "--metric", "0")["verified"]
+            native("ip", "route", "add", prefix, "dev", "lab0", "metric", "17", "proto", "static")
+            assert nesh("rt", "delete", prefix, "--dev", "lab0", "--metric", "0")["verified"]
+            remaining = iprows("-4", "route", "show", "exact", prefix)
+            assert [row.get("metric", 0) for row in remaining] == [17]
+            assert nesh("rt", "delete", prefix, "--dev", "lab0", "--metric", "17")["verified"]
         assert not iprows(family, "route", "show", "exact", prefix)
         default = "0.0.0.0/0" if family == "-4" else "::/0"
         destination = "203.0.113.91" if family == "-4" else "2001:db8:99::91"

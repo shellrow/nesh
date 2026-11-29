@@ -410,13 +410,20 @@ fn address(q: &Query, inv: &Inventory, l: &Link) -> Result<Payload> {
             .push("Connected routes may change when an address changes.".into());
     }
     #[cfg(target_os = "linux")]
+    let peer = peer.or_else(|| before.first().and_then(|a| a.peer));
+    #[cfg(target_os = "linux")]
     let check_siblings = |inventory: &Inventory| -> Result<()> {
-        if !add
-            && net.addr().is_ipv4()
-            && inventory.addresses_for(l).any(|a| {
-                a.ip != net.addr() && a.prefix == Some(net.prefix_len()) && net.contains(&a.ip)
-            })
-            && !platform::linux::safe_alias_delete(l, net)?
+        if add || net.addr().is_ipv6() {
+            return Ok(());
+        }
+        // Linux groups IPv4 secondaries by IFA_ADDRESS, which is the peer on a
+        // point-to-point assignment. IFA_LOCAL still identifies the target.
+        let subnet = ipnet::IpNet::new_assert(peer.unwrap_or(net.addr()), net.prefix_len());
+        if inventory.addresses_for(l).any(|a| {
+            a.ip != net.addr()
+                && a.prefix == Some(net.prefix_len())
+                && subnet.contains(&a.peer.unwrap_or(a.ip))
+        }) && !platform::linux::safe_alias_delete(l, net)?
         {
             return Err(Error::new(
                 6,
@@ -741,6 +748,13 @@ fn route(q: &Query, inv: &Inventory, l: &Link) -> Result<Payload> {
             .collect())
     };
     let all = observe(inv)?;
+    let route_metric = |r: &Value| {
+        // Linux omits RTA_PRIORITY for IPv4 routes with metric zero.
+        r["metric"]
+            .as_u64()
+            .map(|n| n as u32)
+            .or((cfg!(target_os = "linux") && net.addr().is_ipv4()).then_some(0))
+    };
     let gateway = |r: &Value| {
         r["hops"][0]["via"]["address"]
             .as_str()
@@ -754,7 +768,7 @@ fn route(q: &Query, inv: &Inventory, l: &Link) -> Result<Payload> {
                 .is_some_and(|a| a.iter().any(|h| h["dev"] == l.dev))
                 && (!delete
                     || (via.is_none() || gateway(r) == via)
-                        && metric.is_none_or(|m| r["metric"] == m))
+                        && metric.is_none_or(|m| route_metric(r) == Some(m)))
         })
         .cloned()
         .collect();
@@ -803,7 +817,7 @@ fn route(q: &Query, inv: &Inventory, l: &Link) -> Result<Payload> {
         .transpose()
         .map_err(|_| Error::invalid("Invalid preferred route source"))?;
     let old_via = old.and_then(gateway);
-    let old_metric = old.and_then(|r| r["metric"].as_u64()).map(|n| n as u32);
+    let old_metric = old.and_then(route_metric);
     #[cfg(windows)]
     let previous = old
         .map(|_| {

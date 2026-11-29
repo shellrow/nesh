@@ -1,5 +1,9 @@
 # nesh
 
+[![crates.io version](https://img.shields.io/crates/v/nesh.svg?label=crates.io)](https://crates.io/crates/nesh)
+[![Latest GitHub release](https://img.shields.io/github/v/release/shellrow/nesh.svg?label=GitHub%20Release)](https://github.com/shellrow/nesh/releases/latest)
+[![License: MIT OR Apache-2.0](https://img.shields.io/badge/license-MIT%20OR%20Apache--2.0-blue.svg)](#license)
+
 nesh is a command-line tool for inspecting and changing the local network on Linux, Windows, macOS, FreeBSD, NetBSD and OpenBSD. It uses the operating system's networking APIs. Run `nesh capabilities` to see which operations the current host and providers support.
 
 ## Installation

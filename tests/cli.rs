@@ -103,14 +103,16 @@ fn command_contract() {
         &["addr", "ls", "-4", "-6"],
         &["route", "list", "--dev", "a", "--dev", "b"],
     ] {
-        let mut args = a.to_vec();
-        args.push("--json");
-        let out = run(&args);
-        assert_eq!(out.status.code(), Some(2), "{args:?}");
-        assert!(out.stdout.is_empty());
-        let v: Value = serde_json::from_slice(&out.stderr).unwrap();
-        assert_eq!(v["kind"], "error");
-        assert_eq!(v["error"]["exit"], 2);
+        for pos in [0, a.len()] {
+            let mut args = a.to_vec();
+            args.insert(pos, "--json");
+            let out = run(&args);
+            assert_eq!(out.status.code(), Some(2), "{args:?}");
+            assert!(out.stdout.is_empty());
+            let v: Value = serde_json::from_slice(&out.stderr).unwrap();
+            assert_eq!(v["kind"], "error");
+            assert_eq!(v["error"]["exit"], 2);
+        }
     }
 }
 #[test]
