@@ -160,7 +160,7 @@ fn usage_note(group: &str, verb: &str) -> &'static str {
 }
 fn leaf(group: &str, verb: &'static str, mut c: CliCommand) -> CliCommand {
     if group == "interface" && matches!(verb, "list" | "show" | "default") {
-        c = c.arg(flag("table", "Display interface information in tables").conflicts_with("json"));
+        c = c.arg(flag("table", "Display interface information in tables"));
     }
     if verb == "list" {
         c = c.visible_alias("ls");
@@ -435,6 +435,9 @@ fn is_unicast_host(ip: IpAddr) -> bool {
 pub fn validate(q: &Query) -> Result<()> {
     let g = q.group.as_str();
     let v = q.verb.as_str();
+    if g == "interface" && q.flag("table") && q.flag("json") {
+        return Err(Error::usage("--table and --json cannot be used together"));
+    }
     let mut family = None;
     if let Some(value) = q.string("value") {
         let ip = if g == "address" || (g == "route" && v != "get") {
